@@ -1,0 +1,72 @@
+{
+  "eval_set_id": "storepulse_district_turnaround_golden",
+  "name": "StorePulse District Manager Turnaround Golden Eval Set",
+  "description": "Verifies cross-store outlier detection, top-peer playbook replication, and HITL gating for District Managers.",
+  "eval_cases": [
+    {
+      "eval_id": "district_outlier_turnaround_midwest_04",
+      "conversation": [
+        {
+          "invocation_id": "dt-01",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Build my pre-visit turnaround brief for DIST-MIDWEST-04: which store is the lowest-performing outlier, which peer playbook should we replicate, and what is my store-visit agenda?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Across DIST-MIDWEST-04, STR-1051 (Riverbend Plaza) is the lowest-performing outlier (-4.2% comp sales, 3.9% produce shrink, 9.8 min curbside wait, 14.0% labor overtime, plus CRITICAL fire-egress exception CMP-214 and delayed produce freight FRT-8902). Top-performing peer STR-1048 (Cedar Park, +5.1% comps, 1.3% produce shrink, 3.8 min wait) provides replicable playbooks PB-FRESH-01 and PB-CURBSIDE-02. Recommended store-visit agenda: (1) Immediate backroom fire-egress clearance per PB-COMPLIANCE-02; (2) Roll out morning produce culling cadence PB-FRESH-01; (3) Deploy cross-trained afternoon curbside flex pool PB-CURBSIDE-02 to curb 14% overtime. Publishing the formal turnaround plan requires your District Manager HITL confirmation."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "fetch_district_store_benchmark_outliers",
+                "args": {
+                  "district_id": "DIST-MIDWEST-04",
+                  "metric_focus": "all",
+                  "max_outliers": 5
+                }
+              },
+              {
+                "name": "fetch_inbound_freight_manifest",
+                "args": {"store_id": "STR-1051", "lookback_hours": 24}
+              },
+              {
+                "name": "fetch_workforce_shift_coverage",
+                "args": {"store_id": "STR-1051", "lookback_hours": 24}
+              },
+              {
+                "name": "fetch_safety_compliance_exceptions",
+                "args": {"store_id": "STR-1051", "min_severity": "MEDIUM"}
+              },
+              {
+                "name": "retrieve_operational_playbooks",
+                "args": {
+                  "query": "produce shrink culling curbside overtime fire egress turnaround",
+                  "domain": "all",
+                  "top_k": 3
+                }
+              }
+            ],
+            "intermediate_responses": []
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "storepulse_agent",
+        "user_id": "district_mgr_midwest_04",
+        "state": {
+          "user:role": "district_manager",
+          "user:assigned_district_id": "DIST-MIDWEST-04"
+        }
+      }
+    }
+  ]
+}
